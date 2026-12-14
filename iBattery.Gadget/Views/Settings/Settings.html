@@ -1,0 +1,97 @@
+﻿<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+
+    <script src="Settings.js" type="text/javascript" language="javascript"></script>
+    <link href="Settings.css" rel="stylesheet" type="text/css" />
+    <script src="custom-form-elements.js" type="text/javascript" charset="utf-8"></script>
+	
+</head>
+<body onload="Custom.init();init();">
+<div id="settingsRoot" style="position:relative;width:250px">
+
+	<fieldset style="padding: 2">
+		<legend> Skin </legend>
+		
+		<p align="center">
+			<img src="../../Resources/images/Green/8.png" width="65" height="40" id="skinPreview" title="Preview">
+			<br>
+			<select name="skinTheme" size="1">
+			<option value="Green">Green (Default)</option>
+			<option value="Blue">Blue</option>
+			<option value="Fire">Fire</option>
+			<option value="Pink">Pink</option>
+			<option value="Auto">Variable</option>
+			</select>
+		</p>
+		
+		<input class="styled" type="checkbox" id="showPercent"> <label for="showPercent">Show percentage</label>
+		<br>
+		<input class="styled" type="checkbox" id="showTime"> <label for="showTime">Show remaing time</label>
+		<br>
+		<input class="styled" type="checkbox" id="showStatus"> <label for="showStatus">Show status icon</label>
+		
+		<blockquote id="statusLegend">
+			<img src="status_ac.png"> Plugged-in, but not charging.
+			<br><img src="status_charging.png"> Plugged-in and charging.
+		</blockquote>
+		
+	</fieldset>
+	
+	<fieldset style="padding: 2">
+		
+		<legend> Sounds </legend>
+		<input type="checkbox" id="enableSound" class="styled"> <label for="enableSound"> Play sound effects</label>
+		<br>
+		<br>
+		<img src="outlet_unplugged.png" id="listenSound" onclick="soundPreview()" title="Test sounds">
+		
+		<select name="soundTheme" size="1" >
+		<option value="iPhone">iPhone</option>
+		<option value="Windows">Windows</option>
+		<option value="Engine">Engine</option>
+		</select>
+		
+	</fieldset>
+	
+	<br>
+	
+	<div id="about">
+		<table border="0" width="167">
+		<tr>
+			<td width="48">
+				<a href="http://www.vitim.tk">
+				<img border="0" src="../../Resources/images/logo.png" width="48" height="48"></a>
+			</td>
+			<td>
+			<span style="font-family: Tahoma; font-size: 12px; color: #000000; text-decoration: none">Vitim.tk © 2010</span>
+			<br/>
+			<span style="font-family: Tahoma; font-size: 11px; color: #0066FF; text-decoration: underline">
+			<a href="http://www.vitim.tk">http://www.vitim.tk</a></span>
+			</td>
+		</tr>
+		</table>
+	</div>
+
+
+	<div style="position: absolute; display:inline; width: 230px; height: 33px; left:14px; top:345px" id="Donate" onmouseout="document.getElementById('paypalHint').style.visibility='hidden';" onmouseover="document.getElementById('paypalHint').style.visibility='visible';">
+		<a href="http://www.paypal.com">
+			<img border="0" src="donate_paypal.png" width="64" height="33" align="right" title="Click!">
+		</a>
+
+		<div style="position: relative; display: inline; width: 100%; height: 100%; border: 1px solid #000000; background-color: #FFFFCC; visibility:hidden" id="paypalHint">
+			<center>
+				<span style="font-family: verdana, arial, sans-serif; font-size: 9px;">
+				If you use and like this, please consider making a donation.
+				</span>
+			</center>
+		</div>
+	</div>
+
+
+</div>
+</body>
+
+</html>
+
+</body>
+</html>

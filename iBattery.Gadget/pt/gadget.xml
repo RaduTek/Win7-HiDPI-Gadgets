@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<gadget>
+	<name>iBattery</name>
+	<namespace>microsoft.windows</namespace>
+	<version>2.0</version>
+	<author name="Vitim.tk">
+		<info url="http://www.vitim.tk" text="www.Vitim.tk"/>
+		<logo src="Resources/images/logo.png" />
+	</author>
+	<copyright>Copyright 2011</copyright>
+	<description>Medidor de bateria ao estilo iPhone para Laptops.</description>
+	<icons>
+		<icon height="64" width="64" src="Resources/images/icon.png" />
+	</icons>
+	<hosts>
+		<host name="sidebar">
+			<base type="HTML" apiVersion="1.0.0" src="Views/Gadget/Gadget.html" />
+			<autoscaleDPI>false</autoscaleDPI>
+			<permissions>Full</permissions>
+			<platform minPlatformVersion="1.0" />
+			<defaultImage src="Resources/images/aerologo.png" />
+		</host>
+	</hosts>
+</gadget>

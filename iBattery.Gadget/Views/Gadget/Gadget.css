@@ -1,0 +1,17 @@
+body{
+	margin:0px;
+	padding:0px;
+	text-align:center;  
+	border:none;
+	width:130px;
+	height:80px;  
+}
+
+#gadgetContent{
+	width:130px;height:80px;
+}
+
+#imgBackground{
+	position:absolute; top:0;left:0; z-index:-999; no=repeat;
+}
+
