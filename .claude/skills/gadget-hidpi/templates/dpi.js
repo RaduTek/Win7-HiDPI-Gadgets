@@ -101,6 +101,23 @@ function scaleStyle(style)
     }
 }
 
+var SIZE_ATTR_TAGS = /^(img|table|td|th|col|colgroup)$/i;
+
+// scale width/height attributes written in the HTML (<img width="264">,
+// <col width="44">); percentages and "0*" are left alone
+function scaleSizeAttributes(el)
+{
+    var names = ["width", "height"];
+    for (var k = 0; k < names.length; k++)
+    {
+        var attr = el.attributes ? el.attributes.getNamedItem(names[k]) : null;
+        if (attr && attr.specified && /^\d+(px)?$/i.test(attr.value))
+        {
+            el.setAttribute(names[k], scalePx(parseInt(attr.value, 10)));
+        }
+    }
+}
+
 function initDpi()
 {
     var dpi = getSystemDpi();
@@ -129,6 +146,10 @@ function initDpi()
         if (all[i].style && all[i].style.cssText)
         {
             scaleStyle(all[i].style);
+        }
+        if (SIZE_ATTR_TAGS.test(all[i].tagName))
+        {
+            scaleSizeAttributes(all[i]);
         }
     }
 

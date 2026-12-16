@@ -12,7 +12,8 @@ DPI itself, scales its layout by `DPI / 96`, and above 96 DPI loads sharp `_120`
 (125% of the 1x size) made from 2x waifu2x upscales.
 
 Gadgets already done, to copy from: `CPU.Gadget`, `Clock.gadget`, `iBattery.Gadget`
-(JS-positioned layouts), `Calendar.Gadget`, `MediaPlayer.Gadget` (CSS layouts).
+(JS-positioned layouts), `Calendar.Gadget`, `MediaPlayer.Gadget`, `Currency.Gadget`,
+`MSNWeather.Gadget` (CSS layouts; MSNWeather also has a flyout and a zoomed settings page).
 
 ## Conventions
 
@@ -54,11 +55,37 @@ The script waifu2x-es (2x, `models-cunet`, noise 0) every image that has no
 next to each original. It accepts subfolders and GIF sources (GIF -> `_120.png`).
 Set `NOISE=-1..3` or `MODEL=` to change waifu2x settings.
 
+`UPSCALER=realesrgan` (optional `RMODEL=realesrgan-x4plus|realesrgan-x4plus-anime|realesr-animevideov3`)
+uses Real-ESRGAN-ncnn-vulkan at `C:\tools\realesrgan` instead. Keep waifu2x as the default:
+in a test on MediaPlayer, Real-ESRGAN changed the colors and shapes of tiny icons (mute went
+yellow or dark red, glyphs lost contrast) and the anime models flattened gradients. Use
+`realesrgan-x4plus` only for large, photo-like images (e.g. `noalbumart.png`), where its edges
+are crisper, and check the contact sheet.
+
 Then look at the results: build a contact sheet and Read it.
 
 ```bash
 magick montage <scratch>/a@2x.png <scratch>/b@2x.png -background '#606060' -geometry +4+4 -tile 4x sheet.png
 ```
+
+### Clip overlays (magenta halo)
+
+The Sidebar blends partly transparent HTML pixels against its magenta colour key wherever
+the `g:background` / `System.Gadget.background` under them is not fully opaque. The 96 DPI
+art keeps every `<img>`/CSS overlay inside the background's opaque area, but the resized
+`_120` overlays spill onto its soft shadow edge -> a magenta halo inside the border. After
+upscaling, clip every overlay that sits on the background (highlights, weather/state art,
+opaque backing images) at its **120 DPI** position:
+
+```bash
+python .claude/skills/gadget-hidpi/scripts/clip_overlays.py --base images/bg_120.png \
+    [--base images/bg-other-theme_120.png] [--offset X,Y] [--hard] images/overlay_120.png ...
+```
+
+`--offset` is the overlay's scaled position (each CSS length rounded on its own: `left:12`
++ `left:1` -> 15 + 1 = 16). `--hard` snaps alpha to 0/255 first, for overlays whose 96 DPI
+art had a hard edge (Currency's opaque `base-*_.png` backing). Rerun it whenever the
+`_120` overlays are regenerated.
 
 ## Step 3 - Manifest
 
@@ -106,7 +133,8 @@ go through **every** of these:
 Copy `templates/dpi.js` into the gadget and load it in each page. `initDpi()` walks
 every CSS rule and inline style, multiplies lengths by `dpiScale` (only changed
 properties are assigned, so DXImageTransform filters stay intact), swaps
-`url(images/x.png)` to `_120`, and swaps `<img src="images/...">` attributes. Call it
+`url(images/x.png)` to `_120`, and swaps `<img src="images/...">` attributes, and scales `width`/`height` attributes on
+`img/table/td/th/col` (`<img width="264">`, `<col width="44">`; not `%` or `0*`). Call it
 first in `onload` (or at the top of a script placed after `<body>`). Then fix what CSS
 cannot see:
 
@@ -169,6 +197,14 @@ locale JS is the old root file with translated `L_...` string variables:
   convert a path glued to a prefix. Use `C:/...` paths. On Windows `magick identify`
   output ends in `\r`; strip it before arithmetic.
 - Palette (`P` mode) PNGs and GIFs: convert to PNG32 before waifu2x and for outputs.
+- waifu2x can silently drop a few files from a big batch; `upscale.sh` now stops with
+  "no 2x made" - just run it again (made 2x files are reused).
+- `activity16v.png` spinners (16x288, 18 frames) have a chunk ImageMagick rejects: split
+  the frames with Pillow, waifu2x each, resize each to 20x20 and stack them (20x360), and
+  step `backgroundPositionY` by `scalePx(16)`.
+- Flyouts: the gadget page fills the flyout document from `Flyout.onShow`; give the flyout
+  page `dpi.js` and an `initDpi()` script at the end of `<body>`, and wrap every `src` the
+  gadget sets on `fDoc` elements in `hd()`.
 - `g:background` only redraws a new `src` if its style size goes through 0 first
   (`style.width = 0; style.height = 0; src = ...;` then the real size).
 - `g:image` rotation pivots on the element centre: odd scaled sizes shift the pivot by

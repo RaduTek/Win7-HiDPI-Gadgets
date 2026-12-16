@@ -17,11 +17,19 @@
 #   WAIFU2X  path to waifu2x-ncnn-vulkan.exe  (default C:/tools/waifu2x/waifu2x-ncnn-vulkan.exe)
 #   NOISE    waifu2x noise level -1..3          (default 0)
 #   MODEL    waifu2x model folder name          (default models-cunet)
+#   UPSCALER waifu2x (default) or realesrgan. Real-ESRGAN is sharper on large,
+#            photo-like art but invents detail on tiny icons: use it per image.
+#   REALESRGAN path to realesrgan-ncnn-vulkan.exe (default C:/tools/realesrgan/realesrgan-ncnn-vulkan.exe)
+#   RMODEL   Real-ESRGAN model: realesrgan-x4plus (default), realesrgan-x4plus-anime,
+#            realesr-animevideov3 (x4 models are run at 4x and Lanczos-reduced to 2x)
 set -euo pipefail
 
 WAIFU2X="${WAIFU2X:-C:/tools/waifu2x/waifu2x-ncnn-vulkan.exe}"
 NOISE="${NOISE:-0}"
 MODEL="${MODEL:-models-cunet}"
+UPSCALER="${UPSCALER:-waifu2x}"
+REALESRGAN="${REALESRGAN:-C:/tools/realesrgan/realesrgan-ncnn-vulkan.exe}"
+RMODEL="${RMODEL:-realesrgan-x4plus}"
 
 if [ $# -lt 2 ]; then
     echo "usage: $0 <gadget-dir> <image> [<image> ...]" >&2
@@ -53,17 +61,38 @@ for rel in "$@"; do
     pending=$((pending + 1))
 done
 
-# 2. waifu2x the whole batch at once
+# 2. upscale the whole batch at once
 if [ "$pending" -gt 0 ]; then
-    echo "waifu2x $pending image(s)..."
-    "$WAIFU2X" -i "$work/in" -o "$work/out" -s 2 -n "$NOISE" -m "$MODEL" -f png > /dev/null 2>&1
+    case "$UPSCALER" in
+    waifu2x)
+        echo "waifu2x $pending image(s)..."
+        "$WAIFU2X" -i "$work/in" -o "$work/out" -s 2 -n "$NOISE" -m "$MODEL" -f png > /dev/null 2>&1
+        ;;
+    realesrgan)
+        rscale=4; [ "$RMODEL" = realesr-animevideov3 ] && rscale=2
+        echo "realesrgan ($RMODEL) $pending image(s)..."
+        "$REALESRGAN" -i "$work/in" -o "$work/out" -s "$rscale" -n "$RMODEL" -f png > /dev/null 2>&1
+        ;;
+    *) echo "unknown UPSCALER: $UPSCALER" >&2; exit 1 ;;
+    esac
     for f in "$work/out"/*.png; do
-        base=$(basename "$f" .png | sed 's#~#/#g')
+        key=$(basename "$f" .png)
+        base=$(echo "$key" | sed 's#~#/#g')
         mkdir -p "$(dirname "$scratch/$base")"
-        cp "$f" "$scratch/$base@2x.png"
+        # always store exactly 2x the 1x size
+        read -r w h < <(magick identify -format '%w %h\n' "$work/in/$key.png" | tr -d '\r')
+        magick "$f" -filter Lanczos -resize "$((w * 2))x$((h * 2))!" "PNG32:$scratch/$base@2x.png"
         echo "made    $base@2x.png"
     done
 fi
+
+# waifu2x sometimes drops a few files from a large batch without an error:
+# fail loudly so a rerun (which reuses what was made) can fill the gaps
+missing=0
+for rel in "$@"; do
+    [ -f "$scratch/${rel%.*}@2x.png" ] || { echo "no 2x made: $rel" >&2; missing=1; }
+done
+[ "$missing" -eq 0 ] || { echo "some images were not upscaled - run again" >&2; exit 1; }
 
 # 3. 125% versions next to the originals
 for rel in "$@"; do
